@@ -5,6 +5,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
 import java.util.Properties;
 
 import org.slf4j.LoggerFactory;
@@ -51,8 +52,19 @@ final class Progress {
         values[metric.ordinal()] = value;
     }
 
-    void save() {
-        if (!dirty) return;
+    boolean reset() {
+        long[] previous = values.clone();
+        boolean wasDirty = dirty;
+        Arrays.fill(values, 0);
+        dirty = true;
+        if (save()) return true;
+        System.arraycopy(previous, 0, values, 0, values.length);
+        dirty = wasDirty;
+        return false;
+    }
+
+    boolean save() {
+        if (!dirty) return true;
         Properties properties = new Properties();
         for (Metric metric : Metric.values()) {
             properties.setProperty(metric.name(), Long.toString(get(metric)));
@@ -69,8 +81,10 @@ final class Progress {
                 Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
             }
             dirty = false;
+            return true;
         } catch (IOException e) {
             LoggerFactory.getLogger("ForagingAchievements").warn("Could not save foraging progress", e);
+            return false;
         }
     }
 }

@@ -42,6 +42,12 @@ final class UnlockEffects {
         }
     }
 
+    void reset() {
+        seen.clear();
+        pending.clear();
+        active = null;
+    }
+
     void check(Progress progress) {
         boolean changed = false;
         for (Achievement achievement : Achievement.GOALS) {

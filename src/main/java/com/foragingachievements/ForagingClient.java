@@ -15,20 +15,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 public final class ForagingClient implements ClientModInitializer {
+    private enum Menu { ACHIEVEMENTS, RESET }
+
     private static ForagingClient instance;
-    private final GiftTracker tracker = new GiftTracker();
+    private GiftTracker tracker = new GiftTracker();
     private Progress progress;
     private UnlockEffects unlockEffects;
     private ClientLevel level;
-    private boolean openScreen;
+    private Menu pendingMenu;
     private int ticks;
 
     @Override
     public void onInitializeClient() {
         instance = this;
         Minecraft client = Minecraft.getInstance();
-        progress = new Progress(FabricLoader.getInstance().getConfigDir()
-            .resolve("ForagingAchievements").resolve(client.getUser().getProfileId() + ".properties"));
+        var configFolder = FabricLoader.getInstance().getConfigDir().resolve("ForagingAchievements");
+        progress = new Progress(configFolder.resolve(client.getUser().getProfileId() + ".properties"));
+        ReleaseUpdater updater = new ReleaseUpdater(configFolder);
+        updater.start();
         unlockEffects = new UnlockEffects(progress);
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
             Identifier.fromNamespaceAndPath("foraging-achievements", "unlocks"),
@@ -36,15 +40,23 @@ public final class ForagingClient implements ClientModInitializer {
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
             finishSession();
-            openScreen = false;
+            pendingMenu = null;
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> finishSession());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> {
+            finishSession();
+            updater.installOnExit();
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> {
             for (String command : new String[]{"foragingachievements", "fa"}) {
-                dispatcher.register(ClientCommands.literal(command).executes(context -> {
-                    openScreen = true;
-                    return 1;
-                }));
+                dispatcher.register(ClientCommands.literal(command)
+                    .executes(context -> {
+                        pendingMenu = Menu.ACHIEVEMENTS;
+                        return 1;
+                    })
+                    .then(ClientCommands.literal("reset").executes(context -> {
+                        pendingMenu = Menu.RESET;
+                        return 1;
+                    })));
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
@@ -57,9 +69,20 @@ public final class ForagingClient implements ClientModInitializer {
                 progress.save();
                 ticks = 0;
             }
-            if (openScreen) {
-                openScreen = false;
-                minecraft.gui.setScreen(new AchievementScreen(progress));
+            if (pendingMenu != null) {
+                Menu menu = pendingMenu;
+                pendingMenu = null;
+                if (menu == Menu.RESET) {
+                    minecraft.gui.setScreen(new ResetScreen(() -> {
+                        if (!progress.reset()) return false;
+                        tracker = new GiftTracker();
+                        unlockEffects.reset();
+                        minecraft.gui.setScreen(new AchievementScreen(progress));
+                        return true;
+                    }));
+                } else {
+                    minecraft.gui.setScreen(new AchievementScreen(progress));
+                }
             }
         });
     }
