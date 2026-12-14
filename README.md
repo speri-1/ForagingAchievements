@@ -2,7 +2,7 @@
 
 Client-side Fabric mod for Hypixel SkyBlock on Minecraft Java 26.2 and 26.3.
 
-Put the JAR for your Minecraft version in your Fabric instance's mods folder. Use Java 25 and Fabric API for that Minecraft version. Open the achievement screen in-game with `/fa` or `/foragingachievements`.
+Download the JAR for your Minecraft version from [GitHub Releases](https://github.com/speri-1/ForagingAchievments/releases) and put it in your Fabric instance's mods folder. Use Java 25 and Fabric API for that Minecraft version. Open the achievement screen in-game with `/fa` or `/foragingachievements`.
 
 The screen has 32 achievements, with search, direct unlock tabs, a rarity menu, and one continuously scrolling grid. Hover a card for its full description and progress.
 
