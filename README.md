@@ -1,23 +1,48 @@
 # ForagingAchievements
 
-Client-side Fabric mod for Hypixel SkyBlock on Minecraft Java 26.2 and 26.3.
+Track your Hypixel SkyBlock foraging milestones in Galatea, from your first Tree Gifts to rare Chameleon streaks.
 
-Download the JAR for your Minecraft version from [GitHub Releases](https://github.com/speri-1/ForagingAchievments/releases) and put it in your Fabric instance's mods folder. Use Java 25 and Fabric API for that Minecraft version. Open the achievement screen in-game with `/fa` or `/foragingachievements`.
+**Fabric · Minecraft Java 26.2 and 26.3 · 32 achievements**
 
-Use `/fa help` to see the achievement and reset commands in chat.
+[Download the latest build](https://github.com/speri-1/ForagingAchievments/releases/latest)
 
-The screen has 32 achievements, with search, direct unlock tabs, a rarity menu, and one continuously scrolling grid. Hover a card for its full description and progress.
+## What it tracks
 
-To erase all local progress, use `/fa reset`, wait five seconds, and choose **Yes, reset**. Cancel or press Escape to keep your progress.
+| Achievement category | What counts |
+| --- | --- |
+| **Tree Gifts** | Gifts from Fig, Mangrove, and Helix trees, plus milestones for cutting the entire tree yourself |
+| **Rare drops** | Hummingbird and Chameleon Shards, including Chameleon drops from consecutive gifts |
+| **Timber** | Your own Timber procs and streaks |
+| **Foraging time** | Time between nearby Tree Gifts, up to 90 seconds per gap in the same world |
 
-- Tree Gift milestones count each Fig, Mangrove or Helix Tree Gift you obtain.
-- Chameleon streaks count consecutive gifts that contain a Chameleon Shard. Timber streaks count consecutive gift trees matched to your own Timber announcements by tree type within 20 seconds.
-- Active foraging time is estimated from intervals of up to 90 seconds between gifts in the same client world. Progress is stored locally per Minecraft account. New unlocks play a rarity-specific fanfare, slide in a banner, and post a local chat message. Previously earned achievements stay unlocked without replaying their notifications.
+Open the achievement screen to search, filter by rarity, and see your progress from Common to Divine. New unlocks show a sliding banner, post a local chat message, and play a rarity-specific fanfare. Progress is saved locally per Minecraft account.
 
-From the project root, build with Java 25 using `./gradlew.bat build "-PgameVersion=26.2"` or `./gradlew.bat build "-PgameVersion=26.3"`. The JARs are written to the project's build/libs directory.
+## Get started
 
-## Automatic updates
+1. Download the JAR for your Minecraft version from [Releases](https://github.com/speri-1/ForagingAchievments/releases/latest).
+2. Put it in your Fabric instance's `mods` folder alongside the matching Fabric API. The mod uses Java 25.
+3. Join Hypixel SkyBlock and type `/fa`.
 
-Starting with version 1.0.1, the mod checks GitHub Releases in the background at launch. It verifies the newer JAR for your exact Minecraft version and replaces the installed JAR after Minecraft closes. The filename can stay the same after an update. Progress is stored separately from the JAR. To disable checks, create an empty file named `disable-auto-updates` in `config/ForagingAchievements`.
+| Command | What it does |
+| --- | --- |
+| `/fa` | Opens the achievement screen |
+| `/fa help` | Lists the commands in chat |
+| `/fa reset` | Opens a five-second confirmation to erase your local achievement progress |
 
-To publish an update, bump the version in build.gradle, build both targets, and create a normal GitHub release tagged with that version, such as `v1.0.2`. Attach both generated JARs before publishing. The asset names must match the generated filenames. Drafts, prereleases, and source-only releases do not install.
+## Updates
+
+The mod checks GitHub at startup and verifies any newer release for your exact Minecraft version. It installs the update after Minecraft closes, then loads it the next time you launch. Your progress carries over.
+
+<details>
+<summary>Build or publish from source</summary>
+
+Use Java 25 and run one of these from the project root:
+
+```powershell
+./gradlew.bat build "-PgameVersion=26.2"
+./gradlew.bat build "-PgameVersion=26.3"
+```
+
+The JARs go to `build/libs`. To publish an update, bump the version in `build.gradle`, build both targets, and attach the generated JARs to a stable GitHub release tagged with the same version, such as `v1.0.3`.
+
+</details>
