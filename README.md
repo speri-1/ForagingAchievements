@@ -29,9 +29,6 @@ Open the achievement screen to search, filter by rarity, and see your progress f
 | `/fa help` | Lists the commands in chat |
 | `/fa reset` | Opens a five-second confirmation to erase your local achievement progress |
 
-## Updates
-
-The mod checks GitHub at startup and verifies any newer release for your exact Minecraft version. It installs the update after Minecraft closes, then loads it the next time you launch. Your progress carries over.
 
 <details>
 <summary>Build or publish from source</summary>
