@@ -1,0 +1,86 @@
+package com.foragingachievements;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+public final class ForagingClient implements ClientModInitializer {
+    private static ForagingClient instance;
+    private final GiftTracker tracker = new GiftTracker();
+    private Progress progress;
+    private UnlockEffects unlockEffects;
+    private ClientLevel level;
+    private boolean openScreen;
+    private int ticks;
+
+    @Override
+    public void onInitializeClient() {
+        instance = this;
+        Minecraft client = Minecraft.getInstance();
+        progress = new Progress(FabricLoader.getInstance().getConfigDir()
+            .resolve("ForagingAchievements").resolve(client.getUser().getProfileId() + ".properties"));
+        unlockEffects = new UnlockEffects(progress);
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+            Identifier.fromNamespaceAndPath("foraging-achievements", "unlocks"),
+            (graphics, delta) -> unlockEffects.draw(graphics, client, System.nanoTime()));
+
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
+            finishSession();
+            openScreen = false;
+        });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> finishSession());
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> {
+            for (String command : new String[]{"foragingachievements", "fa"}) {
+                dispatcher.register(ClientCommands.literal(command).executes(context -> {
+                    openScreen = true;
+                    return 1;
+                }));
+            }
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+            updateLevel(minecraft.level);
+            long now = System.nanoTime();
+            tracker.expire(progress, now);
+            unlockEffects.check(progress);
+            unlockEffects.tick(minecraft, now);
+            if (++ticks == 100) {
+                progress.save();
+                ticks = 0;
+            }
+            if (openScreen) {
+                openScreen = false;
+                minecraft.gui.setScreen(new AchievementScreen(progress));
+            }
+        });
+    }
+
+    public static void receive(Component message) {
+        Minecraft client = Minecraft.getInstance();
+        // Proxy redirects can change the hostname. Identify Galatea gifts by their server messages.
+        if (instance == null || client.getCurrentServer() == null || client.level == null) return;
+        instance.updateLevel(client.level);
+        instance.tracker.receive(instance.progress, message.getString(), System.nanoTime());
+    }
+
+    private void updateLevel(ClientLevel nextLevel) {
+        if (level == nextLevel) return;
+        finishSession();
+        level = nextLevel;
+    }
+
+    private void finishSession() {
+        tracker.leave(progress);
+        progress.save();
+        level = null;
+    }
+}

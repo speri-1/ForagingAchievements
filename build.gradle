@@ -1,0 +1,29 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT'
+}
+
+version = '1.0.0'
+group = 'com.foragingachievements'
+
+def gameVersion = providers.gradleProperty('gameVersion').getOrElse('26.3')
+def fabricApi = ['26.2': '0.161.1+26.2', '26.3': '0.167.0+26.3'][gameVersion]
+def loader = ['26.2': '0.19.3', '26.3': '0.20.1'][gameVersion]
+base.archivesName = "ForagingAchievements-${gameVersion}"
+
+dependencies {
+    minecraft "com.mojang:minecraft:${gameVersion}"
+    implementation "net.fabricmc:fabric-loader:${loader}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabricApi}"
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+processResources {
+    inputs.properties(version: project.version, gameVersion: gameVersion, loader: loader, fabricApi: fabricApi)
+    filesMatching('fabric.mod.json') {
+        expand(version: project.version, gameVersion: gameVersion, loader: loader, fabricApi: fabricApi)
+    }
+}

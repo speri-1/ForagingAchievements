@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "foraging-achievements",
+  "version": "${version}",
+  "name": "ForagingAchievements",
+  "description": "Personal achievement tracker for Hypixel SkyBlock foraging.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.foragingachievements.ForagingClient"] },
+  "mixins": ["foraging-achievements.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "${gameVersion}",
+    "fabric-api": ">=${fabricApi}",
+    "java": ">=25"
+  }
+}
