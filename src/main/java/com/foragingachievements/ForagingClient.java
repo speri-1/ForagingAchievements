@@ -56,6 +56,15 @@ public final class ForagingClient implements ClientModInitializer {
                     .then(ClientCommands.literal("reset").executes(context -> {
                         pendingMenu = Menu.RESET;
                         return 1;
+                    }))
+                    .then(ClientCommands.literal("help").executes(context -> {
+                        var source = context.getSource();
+                        source.sendFeedback(Component.literal("ForagingAchievements commands").withColor(0x8ee3b8));
+                        source.sendFeedback(Component.literal("/fa  ").withColor(0x8ee3b8)
+                            .append(Component.literal("Open the achievement screen").withColor(0xeff6f0)));
+                        source.sendFeedback(Component.literal("/fa reset  ").withColor(0x8ee3b8)
+                            .append(Component.literal("Open the reset confirmation").withColor(0xeff6f0)));
+                        return 1;
                     })));
             }
         });
