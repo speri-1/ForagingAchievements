@@ -29,6 +29,19 @@ final class CustomLevel {
         if (!match.find() || !name.equalsIgnoreCase(match.group(1))) return original;
         int start = text.indexOf('[') + 1;
         int end = text.indexOf(']');
+        return replaceDigits(original, level, start, end);
+    }
+
+    private static final Pattern TAG_LEVEL = Pattern.compile("\\[(?:\u00a7.)*([0-9]+)(?:\u00a7.)*\\]");
+
+    // The renderer already identified the local player. Badges and nicknames can surround the level.
+    static Component nameTag(Component original, int level) {
+        var match = TAG_LEVEL.matcher(original.getString());
+        if (!match.find()) return original;
+        return replaceDigits(original, level, match.start(1), match.end(1));
+    }
+
+    private static Component replaceDigits(Component original, int level, int start, int end) {
         var result = Component.empty();
         int[] offset = {0};
         original.visit((style, part) -> {

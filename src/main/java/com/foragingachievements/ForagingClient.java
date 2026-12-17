@@ -30,6 +30,11 @@ public final class ForagingClient implements ClientModInitializer {
     private boolean inSkyBlock;
     private int customLevel = -1;
 
+    public static Component displayTag(Component text) {
+        if (text == null || instance == null || instance.customLevel < 0 || !instance.inSkyBlock) return text;
+        return CustomLevel.nameTag(text, instance.customLevel);
+    }
+
     public static Component displayLevel(Component text) {
         if (instance == null || instance.customLevel < 0 || !instance.inSkyBlock) return text;
         var player = Minecraft.getInstance().player;
