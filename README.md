@@ -26,6 +26,7 @@ Open the achievement screen to search, filter by rarity, and see your progress f
 | Command | What it does |
 | --- | --- |
 | `/fa` | Opens the achievement screen |
+| `/fa customlevel <number>` | Changes your bracketed SkyBlock level locally in new chat messages, Tab and your visible third-person name tag until restart. Use `/fa customlevel off` to clear it. |
 | `/fa help` | Lists the commands in chat |
 | `/fa reset` | Opens a five-second confirmation to erase your local achievement progress |
 

@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.foragingachievements.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["ForagingPacketMixin"],
+  "client": ["ForagingPacketMixin", "CustomLevelChatMixin", "CustomLevelTabMixin", "CustomLevelNameMixin", "CustomLevelPlayerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

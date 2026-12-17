@@ -1,5 +1,8 @@
 package com.foragingachievements;
 
+import java.util.Locale;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.world.scores.DisplaySlot;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -24,6 +27,14 @@ public final class ForagingClient implements ClientModInitializer {
     private ClientLevel level;
     private Menu pendingMenu;
     private int ticks;
+    private boolean inSkyBlock;
+    private int customLevel = -1;
+
+    public static Component displayLevel(Component text) {
+        if (instance == null || instance.customLevel < 0 || !instance.inSkyBlock) return text;
+        var player = Minecraft.getInstance().player;
+        return player == null ? text : CustomLevel.replace(text, player.getGameProfile().name(), instance.customLevel);
+    }
 
     @Override
     public void onInitializeClient() {
@@ -41,6 +52,7 @@ public final class ForagingClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
             finishSession();
             pendingMenu = null;
+            inSkyBlock = false;
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(minecraft -> {
             finishSession();
@@ -57,11 +69,24 @@ public final class ForagingClient implements ClientModInitializer {
                         pendingMenu = Menu.RESET;
                         return 1;
                     }))
+                    .then(ClientCommands.literal("customlevel")
+                        .then(ClientCommands.literal("off").executes(context -> {
+                            customLevel = -1;
+                            context.getSource().sendFeedback(Component.literal("Showing your real SkyBlock level."));
+                            return 1;
+                        }))
+                        .then(ClientCommands.argument("sblevel", IntegerArgumentType.integer(0)).executes(context -> {
+                            customLevel = IntegerArgumentType.getInteger(context, "sblevel");
+                            context.getSource().sendFeedback(Component.literal("Local SkyBlock level: ")
+                                .append(CustomLevel.badge(customLevel)));
+                            return 1;
+                        })))
                     .then(ClientCommands.literal("help").executes(context -> {
                         var source = context.getSource();
                         source.sendFeedback(Component.literal("ForagingAchievements commands").withColor(0x8ee3b8));
                         source.sendFeedback(Component.literal("/fa  ").withColor(0x8ee3b8)
                             .append(Component.literal("Open the achievement screen").withColor(0xeff6f0)));
+                        source.sendFeedback(Component.literal("/fa customlevel <sblevel|off>  Set your local SkyBlock level").withColor(0x8ee3b8));
                         source.sendFeedback(Component.literal("/fa reset  ").withColor(0x8ee3b8)
                             .append(Component.literal("Open the reset confirmation").withColor(0xeff6f0)));
                         return 1;
@@ -70,6 +95,8 @@ public final class ForagingClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             updateLevel(minecraft.level);
+            var sidebar = minecraft.level == null ? null : minecraft.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
+            inSkyBlock = sidebar != null && sidebar.getDisplayName().getString().toUpperCase(Locale.ROOT).contains("SKYBLOCK");
             long now = System.nanoTime();
             tracker.expire(progress, now);
             unlockEffects.check(progress);
